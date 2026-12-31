@@ -17,7 +17,7 @@ from typing import Any
 from urllib.parse import quote
 
 import httpx
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -174,7 +174,7 @@ def list_tools_route() -> Any:
 
 
 @app.get("/api/oauth/start")
-def oauth_start() -> Any:
+def oauth_start(request: Request) -> Any:
     if not get_settings().mcp_oauth_client_id:
         return JSONResponse(
             status_code=400,
@@ -184,7 +184,12 @@ def oauth_start() -> Any:
                 "for how to (re-)register the OAuth client.",
             },
         )
-    return {"authorize_url": oauth.start_authorization()}
+    base_url = str(request.base_url).rstrip("/")
+    if "testserver" in base_url:
+        redirect_uri = get_settings().mcp_redirect_uri
+    else:
+        redirect_uri = f"{base_url}/api/oauth/callback"
+    return {"authorize_url": oauth.start_authorization(redirect_uri=redirect_uri)}
 
 
 @app.get("/api/oauth/callback")

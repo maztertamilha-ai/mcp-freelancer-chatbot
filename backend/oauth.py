@@ -105,6 +105,7 @@ class OAuthManager:
         self.tokens_path = tokens_path
         self._verifier: str | None = None
         self._state: str | None = None
+        self._redirect_uri: str | None = None
 
     # Exposed read-only for tests and debugging.
     @property
@@ -117,14 +118,15 @@ class OAuthManager:
 
     # -- authorization-code flow ------------------------------------------
 
-    def start_authorization(self) -> str:
+    def start_authorization(self, redirect_uri: str | None = None) -> str:
         """Begin a flow: remember PKCE verifier + state, return authorize URL."""
         self._verifier = make_code_verifier()
         self._state = make_state()
+        self._redirect_uri = redirect_uri or self.settings.mcp_redirect_uri
         params = {
             "response_type": "code",
             "client_id": self.settings.mcp_oauth_client_id,
-            "redirect_uri": self.settings.mcp_redirect_uri,
+            "redirect_uri": self._redirect_uri,
             "scope": " ".join(self.settings.scope_list),
             "state": self._state,
             "code_challenge": make_code_challenge(self._verifier),
@@ -142,19 +144,22 @@ class OAuthManager:
         if state != self._state:
             self._verifier = None
             self._state = None
+            self._redirect_uri = None
             raise OAuthError(
                 "State mismatch — the authorization reply does not match this "
                 "flow. Please try connecting again."
             )
+        redirect_uri = self._redirect_uri or self.settings.mcp_redirect_uri
         data = {
             "grant_type": "authorization_code",
             "code": code,
-            "redirect_uri": self.settings.mcp_redirect_uri,
+            "redirect_uri": redirect_uri,
             "client_id": self.settings.mcp_oauth_client_id,
             "code_verifier": self._verifier,
         }
         self._verifier = None
         self._state = None
+        self._redirect_uri = None
         return self._token_request(data)
 
     # -- refresh / revoke --------------------------------------------------
