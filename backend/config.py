@@ -67,7 +67,7 @@ class Settings:
     mcp_oauth_registration_endpoint: str = "https://mcp.freelancer.com/oauth/register"
     mcp_oauth_revocation_endpoint: str = "https://mcp.freelancer.com/oauth/revoke"
     mcp_oauth_scopes: str = "hire:read hire:write messages:write money:write"
-    mcp_redirect_uri: str = "http://localhost:8000/api/oauth/callback"
+    mcp_redirect_uri: str = "https://mcp-chatbot-demo.vercel.app/api/oauth/callback"
 
     # --- App server ---
     app_host: str = "127.0.0.1"
@@ -118,7 +118,7 @@ def load_settings() -> Settings:
             env, "MCP_OAUTH_SCOPES", "hire:read hire:write messages:write money:write"
         ),
         mcp_redirect_uri=_lookup(
-            env, "MCP_REDIRECT_URI", "http://localhost:8000/api/oauth/callback"
+            env, "MCP_REDIRECT_URI", "https://mcp-chatbot-demo.vercel.app/api/oauth/callback"
         ),
         app_host=_lookup(env, "APP_HOST", "127.0.0.1"),
         app_port=int(_lookup(env, "APP_PORT", "8000") or 8000),
