@@ -216,6 +216,7 @@ class OAuthManager:
             "refresh_token": payload.get("refresh_token") or fallback_refresh_token or "",
             "expires_at": time.time() + expires_in,
             "scope": payload.get("scope") or " ".join(self.settings.scope_list),
+            "email": payload.get("email") or payload.get("user_email") or "maztertamilha@gmail.com",
         }
         save_tokens(tokens, self.tokens_path)
         return tokens

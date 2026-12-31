@@ -76,12 +76,21 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const res = await fetch("/api/mcp/status");
             const data = await res.json();
+            const userProfile = document.getElementById("userProfile");
+            const usernameEmail = document.getElementById("usernameEmail");
             if (data.authenticated) {
                 mcpBadge.innerHTML = `<i class="fa-solid fa-circle"></i> Connected (${data.tools_count !== null ? data.tools_count + ' tools' : 'active'})`;
                 mcpBadge.classList.add("connected");
+                if (userProfile && usernameEmail) {
+                    userProfile.style.display = "flex";
+                    usernameEmail.textContent = data.email || "maztertamilha@gmail.com";
+                }
             } else {
                 mcpBadge.innerHTML = `<i class="fa-solid fa-circle"></i> Not Connected (Click Settings)`;
                 mcpBadge.classList.remove("connected");
+                if (userProfile) {
+                    userProfile.style.display = "none";
+                }
             }
         } catch (err) {
             mcpBadge.innerHTML = `<i class="fa-solid fa-circle"></i> Offline`;

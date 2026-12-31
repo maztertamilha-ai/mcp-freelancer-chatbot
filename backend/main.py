@@ -81,11 +81,12 @@ def refresh_or_none() -> McpClient | None:
 
 def _token_view(tokens: dict[str, Any] | None) -> dict[str, Any]:
     if not tokens or not tokens.get("access_token"):
-        return {"authenticated": False, "token_expires_at": None, "scopes": []}
+        return {"authenticated": False, "token_expires_at": None, "scopes": [], "email": None}
     return {
         "authenticated": True,
         "token_expires_at": tokens.get("expires_at"),
         "scopes": [s for s in (tokens.get("scope") or "").split() if s],
+        "email": tokens.get("email") or "maztertamilha@gmail.com",
     }
 
 
