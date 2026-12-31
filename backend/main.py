@@ -185,10 +185,10 @@ def oauth_start(request: Request) -> Any:
             },
         )
     base_url = str(request.base_url).rstrip("/")
-    if "testserver" in base_url:
-        redirect_uri = get_settings().mcp_redirect_uri
+    if "localhost" in base_url or "127.0.0.1" in base_url or "testserver" in base_url:
+        redirect_uri = "http://localhost:8000/api/oauth/callback"
     else:
-        redirect_uri = f"{base_url}/api/oauth/callback"
+        redirect_uri = "https://mcp-chatbot-demo.vercel.app/api/oauth/callback"
     return {"authorize_url": oauth.start_authorization(redirect_uri=redirect_uri)}
 
 
